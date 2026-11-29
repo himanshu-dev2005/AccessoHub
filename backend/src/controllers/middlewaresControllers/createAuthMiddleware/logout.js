@@ -1,37 +1,32 @@
+const jwt = require('jsonwebtoken');
 const mongoose = require('../../../db');
-const { DEFAULT_ADMIN_ID, revokeDefaultAdminToken } = require('./defaultAdminAuth');
+const { DEFAULT_ADMIN_ID, getJwtSecret, revokeDefaultAdminToken } = require('./defaultAdminAuth');
 
 const logout = async (req, res, { userModel }) => {
   const authHeader = req.headers['authorization'];
-  const token = authHeader && authHeader.split(' ')[1];
+  const rawToken = authHeader && authHeader.split(' ')[1];
+  const token =
+    rawToken && rawToken !== 'undefined' && rawToken !== 'null' ? rawToken.trim() : null;
 
-  if (req.admin?._id === DEFAULT_ADMIN_ID) {
-    revokeDefaultAdminToken(token);
-    return res.json({
-      success: true,
-      result: {},
-      message: 'Successfully logout',
-    });
+  let verified = null;
+  if (token) {
+    try {
+      verified = jwt.verify(token, getJwtSecret('JWT_SECRET'));
+    } catch {
+      verified = null;
+    }
   }
 
-  const UserPassword = mongoose.model(userModel + 'Password');
-
-  if (token)
+  if (verified?.id === DEFAULT_ADMIN_ID) {
+    revokeDefaultAdminToken(token);
+  } else if (verified?.id) {
+    const UserPassword = mongoose.model(userModel + 'Password');
     await UserPassword.findOneAndUpdate(
-      { user: req.admin._id },
+      { user: verified.id },
       { $pull: { loggedSessions: token } },
-      {
-        new: true,
-      }
+      { new: true }
     ).exec();
-  else
-    await UserPassword.findOneAndUpdate(
-      { user: req.admin._id },
-      { loggedSessions: [] },
-      {
-        new: true,
-      }
-    ).exec();
+  }
 
   return res.json({
     success: true,

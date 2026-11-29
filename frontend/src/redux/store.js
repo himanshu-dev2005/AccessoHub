@@ -10,7 +10,19 @@ const AUTH_INITIAL_STATE = {
   isSuccess: false,
 };
 
-const auth_state = storePersist.get('auth') ? storePersist.get('auth') : AUTH_INITIAL_STATE;
+const savedAuth = storePersist.get('auth');
+const hasValidToken =
+  savedAuth?.isLoggedIn &&
+  typeof savedAuth?.current?.token === 'string' &&
+  savedAuth.current.token.length > 0 &&
+  savedAuth.current.token !== 'undefined' &&
+  savedAuth.current.token !== 'null';
+
+if (savedAuth && !hasValidToken) {
+  storePersist.remove('auth');
+}
+
+const auth_state = hasValidToken ? savedAuth : AUTH_INITIAL_STATE;
 
 const initialState = { auth: auth_state };
 

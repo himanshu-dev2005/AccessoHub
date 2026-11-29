@@ -44,8 +44,8 @@ const errorHandler = (error) => {
     const { isLogout } = (jsonFile && JSON.parse(jsonFile)) || false;
     window.localStorage.removeItem('auth');
     window.localStorage.removeItem('isLogout');
-    if (result || isLogout) {
-      window.location.href = '/logout';
+    if ((result || isLogout) && window.location.pathname !== '/login') {
+      window.location.href = '/login';
     }
     return response.data;
   }

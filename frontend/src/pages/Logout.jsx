@@ -20,7 +20,7 @@ const Logout = () => {
 
   useEffect(() => {
     asyncLogout();
-    navigate('/login');
+    navigate('/login', { replace: true });
   }, []);
 
   return <PageLoader />;

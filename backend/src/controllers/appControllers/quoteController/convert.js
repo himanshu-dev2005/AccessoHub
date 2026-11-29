@@ -1,4 +1,4 @@
-﻿const mongoose = require('../../../db');
+const mongoose = require('../../../db');
 const { increaseBySettingKey, loadSettings } = require('../../../middlewares/settings');
 const { adjustStockForInvoice } = require('../invoiceController/stockSync');
 

@@ -1,4 +1,4 @@
-﻿const mongoose = require('../../../db');
+const mongoose = require('../../../db');
 const { calculate } = require('../../../helpers');
 
 const Model = mongoose.model('SupplierPurchase');

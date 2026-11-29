@@ -10,7 +10,7 @@ export const login =
     });
     const data = await authService.login({ loginData });
 
-    if (data.success === true) {
+    if (data?.success === true && data?.result?.token) {
       const auth_state = {
         current: data.result,
         isLoggedIn: true,
@@ -106,37 +106,23 @@ export const resetPassword =
   };
 
 export const logout = () => async (dispatch) => {
+  let token = null;
+  try {
+    const parsed = JSON.parse(window.localStorage.getItem('auth') || 'null');
+    token = parsed?.current?.token || parsed?.current?.current?.token || null;
+  } catch {
+    token = null;
+  }
+
+  window.localStorage.removeItem('auth');
+  window.localStorage.removeItem('settings');
+  window.localStorage.removeItem('isLogout');
+
   dispatch({
     type: actionTypes.LOGOUT_SUCCESS,
   });
-  const result = window.localStorage.getItem('auth');
-  const tmpAuth = JSON.parse(result);
-  const settings = window.localStorage.getItem('settings');
-  const tmpSettings = JSON.parse(settings);
-  window.localStorage.removeItem('auth');
-  window.localStorage.removeItem('settings');
-  window.localStorage.setItem('isLogout', JSON.stringify({ isLogout: true }));
-  const data = await authService.logout();
-  if (data && data.success === false && !data.jwtExpired) {
-    const auth_state = tmpAuth?.current
-      ? tmpAuth
-      : {
-          current: tmpAuth,
-          isLoggedIn: true,
-          isLoading: false,
-          isSuccess: true,
-        };
-    window.localStorage.setItem('auth', JSON.stringify(auth_state));
-    window.localStorage.setItem('settings', JSON.stringify(tmpSettings));
-    window.localStorage.removeItem('isLogout');
-    dispatch({
-      type: actionTypes.LOGOUT_FAILED,
-      payload: data.result,
-    });
-  } else {
-    // on logout success or expired token
-    window.localStorage.removeItem('isLogout');
-  }
+
+  await authService.logout(token);
 };
 
 export const updateProfile =
