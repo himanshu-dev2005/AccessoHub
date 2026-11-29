@@ -5,6 +5,7 @@ const Model = mongoose.model('Invoice');
 const { calculate } = require('../../../helpers');
 const { increaseBySettingKey, loadSettings } = require('../../../middlewares/settings');
 const schema = require('./schemaValidate');
+const { adjustStockForInvoice } = require('./stockSync');
 
 const create = async (req, res) => {
   let body = req.body;
@@ -118,6 +119,8 @@ const create = async (req, res) => {
     }
   ).exec();
   // Returning successfull response
+
+  await adjustStockForInvoice(null, updateResult);
 
   increaseBySettingKey({
     settingKey: 'last_invoice_number',

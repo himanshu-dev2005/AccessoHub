@@ -1,5 +1,5 @@
 import { useMemo } from 'react';
-import { Form, Input, InputNumber, Row, Col, AutoComplete } from 'antd';
+import { Form, Input, InputNumber, Row, Col, AutoComplete, Tag } from 'antd';
 import { DeleteOutlined } from '@ant-design/icons';
 import { useMoney } from '@/settings';
 import calculate from '@/utils/calculate';
@@ -15,6 +15,13 @@ export default function ItemRow({
 
   const watchedPrice = Form.useWatch(['items', field.name, 'price'], form);
   const watchedQuantity = Form.useWatch(['items', field.name, 'quantity'], form);
+  const watchedItemName = Form.useWatch(['items', field.name, 'itemName'], form);
+
+  const matchedProduct = useMemo(() => {
+    if (!watchedItemName || products.length === 0) return null;
+    const target = String(watchedItemName).trim().toLowerCase();
+    return products.find((p) => p.name?.toLowerCase() === target) || null;
+  }, [watchedItemName, products]);
 
   const totalState = useMemo(() => {
     const p = Number(watchedPrice) || 0;
@@ -28,18 +35,24 @@ export default function ItemRow({
         saleType === 'wholesale'
           ? prod.wholesalePrice ?? prod.retailPrice ?? prod.price ?? 0
           : prod.retailPrice ?? prod.price ?? prod.wholesalePrice ?? 0;
+      const stockQty = Number(prod.stock) || 0;
 
       return {
         value: prod.name,
         product: prod,
         label: (
-          <div style={{ display: 'flex', justifyContent: 'space-between', gap: 8 }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>
             <span>
               <strong>{prod.name}</strong>
               {prod.ref ? ` (${prod.ref})` : ''}
             </span>
-            <span style={{ color: '#64748B', fontSize: 12 }}>
-              {money.moneyFormatter({ amount: activeRate })}
+            <span style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+              <Tag color={stockQty > 5 ? 'green' : stockQty > 0 ? 'orange' : 'red'} style={{ margin: 0, fontSize: 11 }}>
+                Stock: {stockQty}
+              </Tag>
+              <span style={{ color: '#64748B', fontSize: 12 }}>
+                {money.moneyFormatter({ amount: activeRate })}
+              </span>
             </span>
           </div>
         ),
@@ -62,6 +75,7 @@ export default function ItemRow({
 
     currentItems[field.name] = {
       ...row,
+      product: prod._id,
       itemName: prod.name,
       description: row.description || prod.description || '',
       quantity: qty,
@@ -74,6 +88,9 @@ export default function ItemRow({
 
   return (
     <Row gutter={[12, 12]} style={{ position: 'relative' }}>
+      <Form.Item name={[field.name, 'product']} hidden>
+        <Input />
+      </Form.Item>
       <Col className="gutter-row" span={5}>
         <Form.Item
           name={[field.name, 'itemName']}
@@ -108,7 +125,25 @@ export default function ItemRow({
         </Form.Item>
       </Col>
       <Col className="gutter-row" span={3}>
-        <Form.Item name={[field.name, 'quantity']} rules={[{ required: true }]}>
+        <Form.Item
+          name={[field.name, 'quantity']}
+          rules={[{ required: true }]}
+          extra={
+            matchedProduct ? (
+              <span
+                style={{
+                  fontSize: 11,
+                  color:
+                    Number(watchedQuantity) > (Number(matchedProduct.stock) || 0)
+                      ? '#EF4444'
+                      : '#64748B',
+                }}
+              >
+                Avail: {matchedProduct.stock ?? 0}
+              </span>
+            ) : null
+          }
+        >
           <InputNumber style={{ width: '100%' }} min={0} />
         </Form.Item>
       </Col>

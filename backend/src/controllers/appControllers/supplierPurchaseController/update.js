@@ -37,12 +37,21 @@ const update = async (req, res) => {
     { new: true, runValidators: true }
   ).exec();
 
-  if (existing.status !== 'received' && result.status === 'received' && result.product) {
+  const prevReceived = existing.status === 'received';
+  const nextReceived = result.status === 'received';
+  const prevQty = Number(existing.quantity) || 0;
+  const nextQty = Number(quantity) || 0;
+  const stockDelta = (nextReceived ? nextQty : 0) - (prevReceived ? prevQty : 0);
+
+  if (stockDelta !== 0 && result.product) {
     const productId = result.product._id || result.product;
-    await Product.findByIdAndUpdate(productId, {
-      $inc: { stock: quantity },
-      $set: { updated: new Date() },
-    }).exec();
+    const prodDoc = await Product.findById(productId).exec();
+    if (prodDoc) {
+      const nextStock = Math.max(0, (Number(prodDoc.stock) || 0) + stockDelta);
+      await Product.findByIdAndUpdate(productId, {
+        $set: { stock: nextStock, updated: new Date() },
+      }).exec();
+    }
   }
 
   return res.status(200).json({

@@ -1,5 +1,6 @@
 ﻿const mongoose = require('../../../db');
 const { increaseBySettingKey, loadSettings } = require('../../../middlewares/settings');
+const { adjustStockForInvoice } = require('../invoiceController/stockSync');
 
 const Quote = mongoose.model('Quote');
 const Invoice = mongoose.model('Invoice');
@@ -41,6 +42,7 @@ const convert = async (req, res) => {
       quote: quote._id,
     },
     items: quote.items.map((item) => ({
+      ...(item.product ? { product: item.product } : {}),
       itemName: item.itemName,
       description: item.description,
       quantity: item.quantity,
@@ -70,6 +72,8 @@ const convert = async (req, res) => {
     { _id: quote._id },
     { converted: true, status: 'accepted', approved: true }
   ).exec();
+
+  await adjustStockForInvoice(null, updatedInvoice);
 
   await increaseBySettingKey({ settingKey: 'last_invoice_number' });
 

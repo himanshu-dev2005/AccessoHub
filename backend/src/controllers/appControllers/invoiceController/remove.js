@@ -2,6 +2,7 @@
 
 const Model = mongoose.model('Invoice');
 const ModelPayment = mongoose.model('Payment');
+const { adjustStockForInvoice } = require('./stockSync');
 
 const remove = async (req, res) => {
   const deletedInvoice = await Model.findOneAndUpdate(
@@ -27,6 +28,7 @@ const remove = async (req, res) => {
     { invoice: deletedInvoice._id },
     { $set: { removed: true } }
   );
+  await adjustStockForInvoice(deletedInvoice, null);
   return res.status(200).json({
     success: true,
     result: deletedInvoice,

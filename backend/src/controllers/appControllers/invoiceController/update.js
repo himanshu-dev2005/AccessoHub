@@ -6,6 +6,7 @@ const custom = require('../../pdfController');
 
 const { calculate } = require('../../../helpers');
 const schema = require('./schemaValidate');
+const { adjustStockForInvoice } = require('./stockSync');
 
 const update = async (req, res) => {
   let body = req.body;
@@ -124,6 +125,8 @@ const update = async (req, res) => {
   const result = await Model.findOneAndUpdate({ _id: req.params.id, removed: false }, body, {
     new: true, // return the new result instead of the old one
   }).exec();
+
+  await adjustStockForInvoice(previousInvoice, result);
 
   // Returning successfull response
 

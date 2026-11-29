@@ -138,6 +138,7 @@ function LoadInvoiceForm({ subTotal = 0, current = null }) {
       changed = true;
       return {
         ...row,
+        product: row.product || matched._id,
         price: nextRate,
         total: calculate.multiply(qty, nextRate),
       };
