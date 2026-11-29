@@ -11,7 +11,9 @@ const {
 const isValidAuthToken = async (req, res, next, { userModel, jwtSecret = 'JWT_SECRET' }) => {
   try {
     const authHeader = req.headers['authorization'];
-    const token = authHeader && authHeader.split(' ')[1];
+    const rawToken = authHeader && authHeader.split(' ')[1];
+    const token =
+      rawToken && rawToken !== 'undefined' && rawToken !== 'null' ? rawToken.trim() : null;
 
     if (!token)
       return res.status(401).json({
@@ -73,7 +75,12 @@ const isValidAuthToken = async (req, res, next, { userModel, jwtSecret = 'JWT_SE
     req[userModel.toLowerCase()] = user;
     next();
   } catch (error) {
-    return res.status(500).json({
+    const isJwtError =
+      error.name === 'JsonWebTokenError' ||
+      error.name === 'TokenExpiredError' ||
+      error.name === 'NotBeforeError';
+
+    return res.status(isJwtError ? 401 : 500).json({
       success: false,
       result: null,
       message: error.message,

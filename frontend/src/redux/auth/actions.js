@@ -117,13 +117,15 @@ export const logout = () => async (dispatch) => {
   window.localStorage.removeItem('settings');
   window.localStorage.setItem('isLogout', JSON.stringify({ isLogout: true }));
   const data = await authService.logout();
-  if (data.success === false) {
-    const auth_state = {
-      current: tmpAuth,
-      isLoggedIn: true,
-      isLoading: false,
-      isSuccess: true,
-    };
+  if (data && data.success === false && !data.jwtExpired) {
+    const auth_state = tmpAuth?.current
+      ? tmpAuth
+      : {
+          current: tmpAuth,
+          isLoggedIn: true,
+          isLoading: false,
+          isSuccess: true,
+        };
     window.localStorage.setItem('auth', JSON.stringify(auth_state));
     window.localStorage.setItem('settings', JSON.stringify(tmpSettings));
     window.localStorage.removeItem('isLogout');
@@ -132,7 +134,8 @@ export const logout = () => async (dispatch) => {
       payload: data.result,
     });
   } else {
-    // on lgout success
+    // on logout success or expired token
+    window.localStorage.removeItem('isLogout');
   }
 };
 
@@ -142,12 +145,17 @@ export const updateProfile =
     let data = await request.updateAndUpload({ entity, id: '', jsonData });
 
     if (data.success === true) {
+      const existingAuth = JSON.parse(window.localStorage.getItem('auth') || 'null');
+      const mergedResult = {
+        ...data.result,
+        token: data.result?.token || existingAuth?.current?.token,
+      };
       dispatch({
         type: actionTypes.REQUEST_SUCCESS,
-        payload: data.result,
+        payload: mergedResult,
       });
       const auth_state = {
-        current: data.result,
+        current: mergedResult,
         isLoggedIn: true,
         isLoading: false,
         isSuccess: true,

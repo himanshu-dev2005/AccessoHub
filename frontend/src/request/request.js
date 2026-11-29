@@ -18,9 +18,12 @@ function includeToken() {
 
   axios.defaults.withCredentials = true;
   const auth = storePersist.get('auth');
+  const token = auth?.current?.token || auth?.current?.current?.token;
 
-  if (auth) {
-    axios.defaults.headers.common['Authorization'] = `Bearer ${auth.current.token}`;
+  if (token && typeof token === 'string' && token !== 'undefined' && token !== 'null') {
+    axios.defaults.headers.common['Authorization'] = `Bearer ${token}`;
+  } else {
+    delete axios.defaults.headers.common['Authorization'];
   }
 }
 

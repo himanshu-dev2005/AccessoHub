@@ -47,6 +47,7 @@ const errorHandler = (error) => {
     if (result || isLogout) {
       window.location.href = '/logout';
     }
+    return response.data;
   }
 
   if (response && response.status) {

@@ -85,19 +85,20 @@ export const resetPassword = async ({ resetPasswordData }) => {
 export const logout = async () => {
   axios.defaults.withCredentials = true;
   try {
-    // window.localStorage.clear();
     const response = await axios.post(API_BASE_URL + `logout?timestamp=${new Date().getTime()}`);
     const { status, data } = response;
+    delete axios.defaults.headers.common['Authorization'];
 
     successHandler(
       { data, status },
       {
         notifyOnSuccess: false,
-        notifyOnFailed: true,
+        notifyOnFailed: false,
       }
     );
     return data;
   } catch (error) {
+    delete axios.defaults.headers.common['Authorization'];
     return errorHandler(error);
   }
 };
