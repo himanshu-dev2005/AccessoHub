@@ -1,4 +1,4 @@
-﻿const mongoose = require('../../db');
+const mongoose = require('../../db');
 
 const paymentSchema = new mongoose.Schema({
   removed: {
@@ -21,6 +21,11 @@ const paymentSchema = new mongoose.Schema({
     type: mongoose.Schema.ObjectId,
     ref: 'Invoice',
     required: true,
+    autopopulate: true,
+  },
+  paymentMode: {
+    type: mongoose.Schema.ObjectId,
+    ref: 'PaymentMode',
     autopopulate: true,
   },
   date: {

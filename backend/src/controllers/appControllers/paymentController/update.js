@@ -1,4 +1,4 @@
-﻿const mongoose = require('../../../db');
+const mongoose = require('../../../db');
 
 const Model = mongoose.model('Payment');
 const Invoice = mongoose.model('Invoice');
@@ -21,12 +21,12 @@ const update = async (req, res) => {
   });
 
   const { amount: previousAmount } = previousPayment;
-  const { id: invoiceId, total, discount, credit: previousCredit } = previousPayment.invoice;
+  const { id: invoiceId, total, credit: previousCredit } = previousPayment.invoice;
 
   const { amount: currentAmount } = req.body;
 
   const changedAmount = calculate.sub(currentAmount, previousAmount);
-  const maxAmount = calculate.sub(total, calculate.add(discount, previousCredit));
+  const maxAmount = Math.max(0, calculate.sub(total, previousCredit));
 
   if (changedAmount > maxAmount) {
     return res.status(202).json({
@@ -38,7 +38,7 @@ const update = async (req, res) => {
   }
 
   let paymentStatus =
-    calculate.sub(total, discount) === calculate.add(previousCredit, changedAmount)
+    total <= calculate.add(previousCredit, changedAmount)
       ? 'paid'
       : calculate.add(previousCredit, changedAmount) > 0
       ? 'partially'

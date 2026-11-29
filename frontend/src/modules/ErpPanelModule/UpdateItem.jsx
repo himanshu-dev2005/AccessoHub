@@ -95,8 +95,10 @@ export default function UpdateItem({ config, UpdateForm }) {
   const onSubmit = (fieldsValue) => {
     let dataToUpdate = { ...fieldsValue };
     if (fieldsValue) {
-      if (fieldsValue.date || fieldsValue.expiredDate) {
+      if (fieldsValue.date) {
         dataToUpdate.date = dayjs(fieldsValue.date).format('YYYY-MM-DDTHH:mm:ss.SSSZ');
+      }
+      if (fieldsValue.expiredDate) {
         dataToUpdate.expiredDate = dayjs(fieldsValue.expiredDate).format(
           'YYYY-MM-DDTHH:mm:ss.SSSZ'
         );

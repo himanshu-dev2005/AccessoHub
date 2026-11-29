@@ -1,4 +1,4 @@
-﻿const mongoose = require('../../db');
+const mongoose = require('../../db');
 
 const invoiceSchema = new mongoose.Schema({
   removed: {
@@ -7,6 +7,10 @@ const invoiceSchema = new mongoose.Schema({
   },
 
   createdBy: { type: mongoose.Schema.ObjectId, ref: 'Admin', required: true },
+  prefix: {
+    type: String,
+    default: 'INV-',
+  },
   number: {
     type: Number,
     required: true,
@@ -26,7 +30,7 @@ const invoiceSchema = new mongoose.Schema({
   },
   expiredDate: {
     type: Date,
-    required: true,
+    required: false,
   },
   client: {
     type: mongoose.Schema.ObjectId,

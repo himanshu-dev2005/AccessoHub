@@ -1,4 +1,4 @@
-﻿const mongoose = require('../../../db');
+const mongoose = require('../../../db');
 
 const Model = mongoose.model('Invoice');
 
@@ -25,9 +25,16 @@ const update = async (req, res) => {
     removed: false,
   });
 
-  const { credit } = previousInvoice;
+  const { credit = 0 } = previousInvoice;
 
-  const { items = [], taxRate = 0, discount = 0 } = req.body;
+  const {
+    items = [],
+    taxRate = 0,
+    discount = 0,
+    paidAmount,
+    paymentMode = null,
+    paymentRef = '',
+  } = value;
 
   if (items.length === 0) {
     return res.status(400).json({
@@ -51,10 +58,57 @@ const update = async (req, res) => {
     item['total'] = total;
   });
   taxTotal = calculate.multiply(subTotal, taxRate / 100);
-  total = calculate.add(subTotal, taxTotal);
+  const grossTotal = calculate.add(subTotal, taxTotal);
+  total = Math.max(0, calculate.sub(grossTotal, discount));
+
+  let nextCredit = credit;
+  delete body.paidAmount;
+  delete body.paymentMode;
+  delete body.paymentRef;
+
+  if (paidAmount !== undefined && Number(paidAmount) > credit) {
+    const additionalPayment = Math.min(
+      Math.max(0, calculate.sub(total, credit)),
+      calculate.sub(Number(paidAmount), credit)
+    );
+    if (additionalPayment > 0) {
+      const Payment = mongoose.model('Payment');
+      const paymentCount = await Payment.countDocuments({ removed: false });
+      const paymentData = {
+        createdBy: req.admin._id,
+        number: paymentCount + 1,
+        client:
+          previousInvoice.client?._id
+            ? previousInvoice.client._id.toString()
+            : previousInvoice.client,
+        invoice: req.params.id,
+        date: body.date || new Date(),
+        amount: additionalPayment,
+        currency: previousInvoice.currency || 'INR',
+        ref: paymentRef || '',
+        description: `Payment on invoice ${body.prefix || previousInvoice.prefix || 'INV-'}${body.number || previousInvoice.number}`,
+      };
+      if (paymentMode) {
+        paymentData.paymentMode = paymentMode;
+      }
+      const paymentDoc = await new Payment(paymentData).save();
+      await Payment.findOneAndUpdate(
+        { _id: paymentDoc._id.toString() },
+        { pdf: 'payment-' + paymentDoc._id + '.pdf' },
+        { new: true }
+      ).exec();
+      nextCredit = calculate.add(credit, additionalPayment);
+      const existingPayments = Array.isArray(previousInvoice.payment)
+        ? previousInvoice.payment.map((p) => (p?._id ? p._id.toString() : p))
+        : [];
+      body['payment'] = [...existingPayments, paymentDoc._id.toString()];
+      body['credit'] = nextCredit;
+    }
+  }
 
   body['subTotal'] = subTotal;
   body['taxTotal'] = taxTotal;
+  body['discount'] = discount;
   body['total'] = total;
   body['items'] = items;
   body['pdf'] = 'invoice-' + req.params.id + '.pdf';
@@ -64,7 +118,7 @@ const update = async (req, res) => {
   // Find document by id and updates with the required fields
 
   let paymentStatus =
-    calculate.sub(total, discount) === credit ? 'paid' : credit > 0 ? 'partially' : 'unpaid';
+    total <= nextCredit ? 'paid' : nextCredit > 0 ? 'partially' : 'unpaid';
   body['paymentStatus'] = paymentStatus;
 
   const result = await Model.findOneAndUpdate({ _id: req.params.id, removed: false }, body, {

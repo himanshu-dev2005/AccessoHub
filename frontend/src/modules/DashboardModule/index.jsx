@@ -1,11 +1,7 @@
 import { useEffect } from 'react';
 import { Row, Col, Card, Statistic, Tag, Button } from 'antd';
 import {
-  CheckCircleOutlined,
-  ClockCircleOutlined,
   ExclamationCircleOutlined,
-  PlusOutlined,
-  SyncOutlined,
 } from '@ant-design/icons';
 import { useSelector } from 'react-redux';
 import { useNavigate } from 'react-router-dom';
@@ -58,9 +54,6 @@ export default function DashboardModule() {
   );
   const { result: supplierPaymentResult, isLoading: supplierPaymentLoading } = useFetch(() =>
     request.summary({ entity: 'supplierpayment' })
-  );
-  const { result: taskResult, isLoading: taskLoading } = useFetch(() =>
-    request.summary({ entity: 'task' })
   );
   const { result: clientResult, isLoading: clientLoading } = useFetch(() =>
     request.summary({ entity: 'client' })
@@ -158,7 +151,7 @@ export default function DashboardModule() {
             AccessoHub Executive Overview
           </h2>
           <span style={{ color: '#64748B', fontSize: 13 }}>
-            Inventory, supplier procurement, customer accounts, tasks, and revenue operations
+            Inventory, supplier procurement, customer accounts, and revenue operations
           </span>
         </div>
         <div style={{ display: 'flex', gap: 10 }}>
@@ -243,33 +236,12 @@ export default function DashboardModule() {
 
       <Card
         className="whiteBox shadow"
-        loading={taskLoading}
+        loading={productLoading}
         style={{ borderRadius: 12 }}
         bodyStyle={{ padding: '18px 24px' }}
       >
         <Row gutter={[16, 16]} align="middle">
-          <Col xs={12} sm={6}>
-            <Statistic
-              title="Pending Tasks"
-              value={taskResult?.pending ?? 0}
-              prefix={<ClockCircleOutlined style={{ color: '#F59E0B' }} />}
-            />
-          </Col>
-          <Col xs={12} sm={6}>
-            <Statistic
-              title="In Progress"
-              value={taskResult?.in_progress ?? 0}
-              prefix={<SyncOutlined style={{ color: '#2563EB' }} />}
-            />
-          </Col>
-          <Col xs={12} sm={6}>
-            <Statistic
-              title="Completed"
-              value={taskResult?.completed ?? 0}
-              prefix={<CheckCircleOutlined style={{ color: '#10B981' }} />}
-            />
-          </Col>
-          <Col xs={12} sm={6}>
+          <Col xs={24} sm={8}>
             <Statistic
               title="Low Stock Products"
               value={productResult?.lowStock ?? 0}

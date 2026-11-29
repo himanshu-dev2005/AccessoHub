@@ -272,15 +272,16 @@ html
             h1.invoice
               | #{translate('invoice')}
             div 
-              .col.col-7
+              .col.col-10
                 p.strong #{translate('Date')} :
                 p #{moment(model.date).format(dateFormat)}
-              .col.col-9
-                p.strong #{translate('Expired Date')} :
-                p #{moment(model.expiredDate).format(dateFormat)}
-              .col.col-8 
+              if model.expiredDate
+                .col.col-7
+                  p.strong #{translate('Expired Date')} :
+                  p #{moment(model.expiredDate).format(dateFormat)}
+              .col.col-7 
                 p.strong #{translate('Number')} :
-                p # #{model.number}/#{model.year || ""} 
+                p #{model.prefix || 'INV-'}#{model.number}/#{model.year || ""} 
               
         .right.col-10
             .billTo
@@ -313,6 +314,10 @@ html
             tr
               td(colspan='3') #{translate('TAX')} #{model.taxRate} %
               td.total #{moneyFormatter({amount:model.taxTotal})}
+            if model.discount > 0
+              tr
+                td(colspan='3') #{translate('Discount')}
+                td.total - #{moneyFormatter({amount:model.discount})}
             tr
               td.grand.total(colspan='3')  #{translate('TOTAL')} 
               td.grand.total #{moneyFormatter({amount:model.total})}

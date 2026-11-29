@@ -18,18 +18,11 @@ import {
   ShopOutlined,
   WalletOutlined,
   ReconciliationOutlined,
-  CheckSquareOutlined,
   AppstoreOutlined,
   ShoppingOutlined,
   TeamOutlined,
   ShoppingCartOutlined,
   BankOutlined,
-  RobotOutlined,
-  MailOutlined,
-  BarChartOutlined,
-  RadarChartOutlined,
-  FundProjectionScreenOutlined,
-  SwapOutlined,
 } from '@ant-design/icons';
 
 const { Sider } = Layout;
@@ -59,17 +52,33 @@ function Sidebar({ collapsible, isMobile = false }) {
     },
     {
       type: 'group',
+      label: !showLogoApp ? 'SALES & BILLING' : '',
+      children: [
+        {
+          key: 'invoice',
+          icon: <ContainerOutlined />,
+          label: <Link to={'/invoice'}>{translate('invoices')}</Link>,
+        },
+        {
+          key: 'quote',
+          icon: <FileSyncOutlined />,
+          label: <Link to={'/quote'}>{translate('quotes')}</Link>,
+        },
+        {
+          key: 'payment',
+          icon: <CreditCardOutlined />,
+          label: <Link to={'/payment'}>{translate('payments')}</Link>,
+        },
+      ],
+    },
+    {
+      type: 'group',
       label: !showLogoApp ? 'CRM & ACCOUNTS' : '',
       children: [
         {
           key: 'customer',
           icon: <CustomerServiceOutlined />,
           label: <Link to={'/customer'}>{translate('customers')}</Link>,
-        },
-        {
-          key: 'task',
-          icon: <CheckSquareOutlined />,
-          label: <Link to={'/task'}>{translate('tasks')}</Link>,
         },
       ],
     },
@@ -106,27 +115,6 @@ function Sidebar({ collapsible, isMobile = false }) {
     },
     {
       type: 'group',
-      label: !showLogoApp ? 'SALES & BILLING' : '',
-      children: [
-        {
-          key: 'quote',
-          icon: <FileSyncOutlined />,
-          label: <Link to={'/quote'}>{translate('quotes')}</Link>,
-        },
-        {
-          key: 'invoice',
-          icon: <ContainerOutlined />,
-          label: <Link to={'/invoice'}>{translate('invoices')}</Link>,
-        },
-        {
-          key: 'payment',
-          icon: <CreditCardOutlined />,
-          label: <Link to={'/payment'}>{translate('payments')}</Link>,
-        },
-      ],
-    },
-    {
-      type: 'group',
       label: !showLogoApp ? 'WORKSPACE' : '',
       children: [
         {
@@ -148,37 +136,6 @@ function Sidebar({ collapsible, isMobile = false }) {
           key: 'about',
           label: <Link to={'/about'}>{translate('about')}</Link>,
           icon: <ReconciliationOutlined />,
-        },
-      ],
-    },
-    {
-      type: 'group',
-      label: !showLogoApp ? 'AI TOOLS' : '',
-      children: [
-        {
-          key: 'ai/email',
-          icon: <MailOutlined />,
-          label: <Link to={'/ai/email'}>AI Email Drafter</Link>,
-        },
-        {
-          key: 'ai/insights',
-          icon: <BarChartOutlined />,
-          label: <Link to={'/ai/insights'}>Financial Insights</Link>,
-        },
-        {
-          key: 'ai/churn-radar',
-          icon: <RadarChartOutlined />,
-          label: <Link to={'/ai/churn-radar'}>Churn Radar</Link>,
-        },
-        {
-          key: 'ai/margin-optimizer',
-          icon: <FundProjectionScreenOutlined />,
-          label: <Link to={'/ai/margin-optimizer'}>Margin Optimizer</Link>,
-        },
-        {
-          key: 'ai/cashflow-bridge',
-          icon: <SwapOutlined />,
-          label: <Link to={'/ai/cashflow-bridge'}>Cash-Flow Bridge</Link>,
         },
       ],
     },

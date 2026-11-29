@@ -1,4 +1,4 @@
-﻿const mongoose = require('../../../db');
+const mongoose = require('../../../db');
 
 const Model = mongoose.model('Invoice');
 
@@ -19,7 +19,14 @@ const create = async (req, res) => {
     });
   }
 
-  const { items = [], taxRate = 0, discount = 0 } = value;
+  const {
+    items = [],
+    taxRate = 0,
+    discount = 0,
+    paidAmount = 0,
+    paymentMode = null,
+    paymentRef = '',
+  } = value;
 
   // default
   let subTotal = 0;
@@ -35,14 +42,34 @@ const create = async (req, res) => {
     item['total'] = total;
   });
   taxTotal = calculate.multiply(subTotal, taxRate / 100);
-  total = calculate.add(subTotal, taxTotal);
+  const grossTotal = calculate.add(subTotal, taxTotal);
+  total = Math.max(0, calculate.sub(grossTotal, discount));
+
+  const appliedCredit = Math.min(total, Math.max(0, Number(paidAmount) || 0));
 
   body['subTotal'] = subTotal;
   body['taxTotal'] = taxTotal;
+  body['discount'] = discount;
   body['total'] = total;
+  body['credit'] = appliedCredit;
   body['items'] = items;
+  delete body.paidAmount;
+  delete body.paymentMode;
+  delete body.paymentRef;
 
-  let paymentStatus = calculate.sub(total, discount) === 0 ? 'paid' : 'unpaid';
+  if (body['prefix'] === undefined) {
+    body['prefix'] = 'INV-';
+  }
+  if (!body['status']) {
+    body['status'] = 'sent';
+  }
+
+  let paymentStatus =
+    total === 0 || appliedCredit >= total
+      ? 'paid'
+      : appliedCredit > 0
+      ? 'partially'
+      : 'unpaid';
 
   body['paymentStatus'] = paymentStatus;
   body['createdBy'] = req.admin._id;
@@ -54,9 +81,38 @@ const create = async (req, res) => {
   // Creating a new document in the collection
   const result = await new Model(body).save();
   const fileId = 'invoice-' + result._id + '.pdf';
+
+  const updateFields = { pdf: fileId };
+
+  if (appliedCredit > 0) {
+    const Payment = mongoose.model('Payment');
+    const paymentCount = await Payment.countDocuments({ removed: false });
+    const paymentData = {
+      createdBy: req.admin._id,
+      number: paymentCount + 1,
+      client: result.client?._id ? result.client._id.toString() : result.client,
+      invoice: result._id.toString(),
+      date: body.date || new Date(),
+      amount: appliedCredit,
+      currency: body.currency,
+      ref: paymentRef || '',
+      description: `Payment on invoice ${body.prefix || 'INV-'}${body.number}`,
+    };
+    if (paymentMode) {
+      paymentData.paymentMode = paymentMode;
+    }
+    const paymentDoc = await new Payment(paymentData).save();
+    await Payment.findOneAndUpdate(
+      { _id: paymentDoc._id.toString() },
+      { pdf: 'payment-' + paymentDoc._id + '.pdf' },
+      { new: true }
+    ).exec();
+    updateFields.payment = [paymentDoc._id.toString()];
+  }
+
   const updateResult = await Model.findOneAndUpdate(
     { _id: result._id },
-    { pdf: fileId },
+    updateFields,
     {
       new: true,
     }

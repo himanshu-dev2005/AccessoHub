@@ -9,6 +9,7 @@ import {
   CloseCircleOutlined,
   RetweetOutlined,
   MailOutlined,
+  CreditCardOutlined,
 } from '@ant-design/icons';
 
 import { useSelector, useDispatch } from 'react-redux';
@@ -129,7 +130,7 @@ export default function ReadItem({ config, selectedItem }) {
         onBack={() => {
           navigate(`/${entity.toLowerCase()}`);
         }}
-        title={`${ENTITY_NAME} # ${currentErp.number}/${currentErp.year || ''}`}
+        title={`${ENTITY_NAME} # ${currentErp.prefix || (entity === 'invoice' ? 'INV-' : '')}${currentErp.number}/${currentErp.year || ''}`}
         ghost={false}
         tags={[
           <span key="status">{currentErp.status && translate(currentErp.status)}</span>,
@@ -181,6 +182,21 @@ export default function ReadItem({ config, selectedItem }) {
           >
             {translate('Convert to Invoice')}
           </Button>,
+          <Button
+            key={`${uniqueId()}`}
+            onClick={() => {
+              navigate(`/invoice/pay/${currentErp._id}`);
+            }}
+            icon={<CreditCardOutlined />}
+            style={{
+              display:
+                entity === 'invoice' && currentErp.paymentStatus !== 'paid'
+                  ? 'inline-block'
+                  : 'none',
+            }}
+          >
+            {translate('Record Payment')}
+          </Button>,
 
           <Button
             key={`${uniqueId()}`}
@@ -215,6 +231,18 @@ export default function ReadItem({ config, selectedItem }) {
               margin: '0 32px',
             }}
           />
+          {currentErp.discount > 0 && (
+            <Statistic
+              title={translate('Discount')}
+              value={moneyFormatter({
+                amount: currentErp.discount,
+                currency_code: currentErp.currency,
+              })}
+              style={{
+                margin: '0 32px',
+              }}
+            />
+          )}
           <Statistic
             title={translate('Total')}
             value={moneyFormatter({ amount: currentErp.total, currency_code: currentErp.currency })}

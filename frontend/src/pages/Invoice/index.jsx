@@ -20,6 +20,7 @@ export default function Invoice() {
     {
       title: translate('Number'),
       dataIndex: 'number',
+      render: (number, record) => `${record.prefix || 'INV-'}${number}`,
     },
     {
       title: translate('Client'),
@@ -28,13 +29,6 @@ export default function Invoice() {
     {
       title: translate('Date'),
       dataIndex: 'date',
-      render: (date) => {
-        return dayjs(date).format(dateFormat);
-      },
-    },
-    {
-      title: translate('expired Date'),
-      dataIndex: 'expiredDate',
       render: (date) => {
         return dayjs(date).format(dateFormat);
       },

@@ -4,7 +4,6 @@ import { Navigate } from 'react-router-dom';
 
 const Dashboard = lazy(() => import('@/pages/Dashboard'));
 const Customer = lazy(() => import('@/pages/Customer'));
-const Task = lazy(() => import('@/pages/Task'));
 
 const ProductCategory = lazy(() => import('@/pages/ProductCategory'));
 const Product = lazy(() => import('@/pages/Product'));
@@ -36,12 +35,6 @@ const About = lazy(() => import('@/pages/About'));
 const Logout = lazy(() => import('@/pages/Logout.jsx'));
 const NotFound = lazy(() => import('@/pages/NotFound.jsx'));
 
-const AiEmailDrafter = lazy(() => import('@/pages/AiEmailDrafter'));
-const AiFinancialInsights = lazy(() => import('@/pages/AiFinancialInsights'));
-const AiChurnRadar = lazy(() => import('@/pages/AiChurnRadar'));
-const AiMarginOptimizer = lazy(() => import('@/pages/AiMarginOptimizer'));
-const AiCashflowBridge = lazy(() => import('@/pages/AiCashflowBridge'));
-
 let routes = {
   expense: [],
   default: [
@@ -64,10 +57,6 @@ let routes = {
     {
       path: '/customer',
       element: <Customer />,
-    },
-    {
-      path: '/task',
-      element: <Task />,
     },
     {
       path: '/productcategory',
@@ -156,26 +145,6 @@ let routes = {
     {
       path: '/profile',
       element: <Profile />,
-    },
-    {
-      path: '/ai/email',
-      element: <AiEmailDrafter />,
-    },
-    {
-      path: '/ai/insights',
-      element: <AiFinancialInsights />,
-    },
-    {
-      path: '/ai/churn-radar',
-      element: <AiChurnRadar />,
-    },
-    {
-      path: '/ai/margin-optimizer',
-      element: <AiMarginOptimizer />,
-    },
-    {
-      path: '/ai/cashflow-bridge',
-      element: <AiCashflowBridge />,
     },
     {
       path: '*',

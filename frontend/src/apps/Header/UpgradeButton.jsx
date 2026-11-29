@@ -2,7 +2,6 @@ import { Button, Dropdown } from 'antd';
 import {
   PlusOutlined,
   TeamOutlined,
-  CheckSquareOutlined,
   FileSyncOutlined,
   ContainerOutlined,
   AppstoreOutlined,
@@ -54,12 +53,6 @@ export default function UpgradeButton() {
       icon: <TeamOutlined />,
       label: 'New Customer',
       onClick: () => navigate('/customer'),
-    },
-    {
-      key: 'task',
-      icon: <CheckSquareOutlined />,
-      label: 'New Task',
-      onClick: () => navigate('/task'),
     },
     {
       key: 'quote',
